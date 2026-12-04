@@ -331,9 +331,9 @@
     const rows=[];
     document.querySelectorAll('#'+kind+'-table tbody tr').forEach(tr=>{
       const name = tr.querySelector('.r-name').value.trim();
-      const price = parseFloat(tr.querySelector('.r-price').value)||0;
+      const price = Math.max(0, parseFloat(tr.querySelector('.r-price').value)||0);
       const qEl = tr.querySelector('.r-qty');
-      const qty = qEl ? (parseFloat(qEl.value)||0) : 1;
+      const qty = qEl ? Math.max(0, parseFloat(qEl.value)||0) : 1;
       const total = price*qty;
       const tEl = tr.querySelector('.rowtotal');
       if(qEl) tEl.textContent = fmt(total)+' ج';
@@ -345,6 +345,10 @@
   /* ---------- calc ---------- */
   let calcState = {cost:0, price:0, profit:0, margin:0};
   window.recalc = function(){
+    document.querySelectorAll('input[type=number]').forEach(el=>{
+      const v = parseFloat(el.value);
+      if(!isNaN(v) && v<0) el.value = '0';
+    });
     const ings = readRows('ing');
     const packs = readRows('pack');
     const exps  = readRows('exp');
@@ -352,7 +356,7 @@
 
     const mInput = document.getElementById('margin-input');
     const pInput = document.getElementById('price-input');
-    let price = parseFloat(pInput.value)||0;
+    let price = Math.max(0, parseFloat(pInput.value)||0);
 
     if(marginTouched && mInput.value!=='' && cost>0){
       const m = Math.min(95, Math.max(0, parseFloat(mInput.value)||0));
