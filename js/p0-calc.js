@@ -374,10 +374,72 @@
     if(error) syncMsg('اتمسح من جهازك، بس معرفناش نمسحه من الإنترنت: '+error.message);
   }
 
+  /* ---------- password reset ---------- */
+  function showCard(id){
+    ['auth-logged-out','auth-forgot','auth-newpass'].forEach(function(k){
+      var el=document.getElementById(k); if(el) el.style.display = (k===id ? '' : 'none');
+    });
+  }
+  function forgotMsg(m){ var el=document.getElementById('forgot-msg'); if(el) el.textContent=m||''; }
+  function newpassMsg(m){ var el=document.getElementById('newpass-msg'); if(el) el.textContent=m||''; }
+
+  window.showForgot = function(){
+    var e=document.getElementById('auth-email'), f=document.getElementById('forgot-email');
+    if(e && f && e.value.trim()) f.value = e.value.trim();
+    forgotMsg(''); newpassMsg('');
+    showCard('auth-forgot');
+  };
+  window.hideForgot = function(){ forgotMsg(''); showCard('auth-logged-out'); };
+
+  function arAuthError(err){
+    var m = ((err && (err.message||err.error_description||err.msg)) || '') + '';
+    var st = err && err.status;
+    if(st===429 || /rate limit|too many|security purposes/i.test(m)) return 'بعتنالك طلبات كتير في وقت قصير. استنى دقيقة وجرب تاني.';
+    if(/expired|invalid.*(token|jwt)|otp/i.test(m)) return 'اللينك انتهت صلاحيته أو استخدم قبل كده. اطلب لينك جديد.';
+    if(/user not found|not found|invalid.*email/i.test(m)) return 'الإيميل ده مش مسجل عندنا. اتأكد منه أو اعمل حساب جديد.';
+    if(/password/i.test(m)) return 'كلمة السر مش مقبولة. لازم تكون ٦ حروف أو أكتر.';
+    if(/network|fetch/i.test(m)) return 'مفيش اتصال بالإنترنت دلوقتي. جرب تاني لما النت يرجع.';
+    return 'حصل خطأ، جرب تاني. (' + m + ')';
+  }
+
+  window.doForgot = async function(){
+    if(!sb){ forgotMsg('مفيش اتصال بالإنترنت دلوقتي. جرب تاني لما النت يرجع.'); return; }
+    var email = (document.getElementById('forgot-email').value||'').trim();
+    if(!email || email.indexOf('@')<0){ forgotMsg('اكتب إيميل صحيح الأول.'); return; }
+    forgotMsg('ثانية واحدة...');
+    var res = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+    if(res && res.error){ forgotMsg(arAuthError(res.error)); return; }
+    forgotMsg('تمام! لو الإيميل ده مسجل عندنا هيوصلك لينك دلوقتي. افتح الرسالة واضغط اللينك، وهترجع هنا تحط كلمة سر جديدة. لو ماجالكش، اتأكد من الإيميل أو استنى دقيقة وجرب تاني.');
+  };
+
+  window.doSetPassword = async function(){
+    if(!sb){ newpassMsg('مفيش اتصال بالإنترنت دلوقتي. جرب تاني لما النت يرجع.'); return; }
+    var p1=(document.getElementById('newpass-1').value||''), p2=(document.getElementById('newpass-2').value||'');
+    if(p1.length<6){ newpassMsg('كلمة السر لازم تكون ٦ حروف أو أكتر.'); return; }
+    if(p1!==p2){ newpassMsg('كلمتين السر مش زي بعض. اكتبهم تاني.'); return; }
+    newpassMsg('ثانية واحدة...');
+    var res = await sb.auth.updateUser({ password: p1 });
+    if(res && res.error){ newpassMsg(arAuthError(res.error)); return; }
+    try{ history.replaceState(null,'',location.origin+location.pathname+'#account'); }catch(e){}
+    newpassMsg('تم تغيير كلمة السر ✓ وانت مسجل دخولك دلوقتي.');
+    await afterLogin();
+    showPage('account');
+  };
+
   /* ---------- init ---------- */
   addRow('ing'); addRow('ing'); addRow('pack'); addRow('exp');
   const h = location.hash.replace('#','');
   if(['home','calc','dash','ing','rec','account'].includes(h)) showPage(h);
+  var hp = new URLSearchParams(h);
+  if(hp.get('type')==='recovery' || hp.get('error_code')==='otp_expired'){
+    showPage('account');
+    if(hp.get('error_code')==='otp_expired' || hp.get('error')){
+      showCard('auth-forgot');
+      forgotMsg('اللينك ده انتهت صلاحيته أو استخدم قبل كده. اكتب إيميلك تاني وهنبعتلك لينك جديد.');
+    } else {
+      showCard('auth-newpass');
+    }
+  }
   recalc();
   renderAuth();
   if(sb){
@@ -385,6 +447,7 @@
       if(session){ currentUser = session.user; renderAuth(); syncFromCloud(); }
     });
     sb.auth.onAuthStateChange((event, session)=>{
+      if(event==='PASSWORD_RECOVERY'){ showPage('account'); showCard('auth-newpass'); return; }
       if(event==='SIGNED_IN' && session && !currentUser){ currentUser = session.user; renderAuth(); syncFromCloud(); }
     });
   }
