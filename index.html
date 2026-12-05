@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>احسب مكسبك — حاسبة تكلفة وربح المنتجات</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root{
     --bg:#f6f4ef; --card:#ffffff; --ink:#1d2433; --muted:#6b7280;
@@ -82,6 +83,11 @@
   table.items td{padding:4px 6px; vertical-align:middle;}
   table.items .num{width:110px;}
   table.items .rowtotal{width:92px; font-weight:700; font-size:14.5px; color:var(--brand-dark); white-space:nowrap;}
+  table.items .unit-cell{white-space:nowrap;}
+  table.items .unit-cell input{width:100%; min-width:0;}
+  table.items .unit-cell select{width:100%; margin-top:3px; font-size:11.5px; padding:2px 2px; border:1px solid #d5dde3; border-radius:6px; background:#fff; color:#33414b;}
+  table.items .pu-hint{display:block; font-size:11px; color:#6b7c86; margin-top:3px; white-space:nowrap;}
+  table.items .rowtotal.unit-bad{color:#c0392b; font-size:11.5px;}
   .del-btn{
     border:0; background:var(--red-soft); color:var(--red); width:30px; height:30px;
     border-radius:9px; cursor:pointer; font-size:15px; line-height:1;
@@ -148,6 +154,24 @@
     .prod-row{flex-direction:column; align-items:stretch;}
     .prod-row .nums{text-align:right;}
   }
+
+  /* ===== Phase 1: ingredients / recipes ===== */
+  @media (max-width:560px){ .nav{height:auto; flex-wrap:wrap; padding:6px 0;} .nav-links{flex-wrap:wrap; width:100%; justify-content:center;} }
+  .p1-banner{background:var(--gold-soft); color:var(--gold); border:1px solid #f1d9b0; border-radius:12px; padding:10px 14px; margin-bottom:14px; font-weight:700;}
+  .p1-banner.ro{background:var(--red-soft); color:var(--red); border-color:#f3c3c3;}
+  .p1-row{border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin-bottom:10px; background:#fff;}
+  .p1-row .top{display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:baseline;}
+  .p1-row .nm{font-weight:800; overflow-wrap:anywhere;}
+  .p1-row .sub{font-size:13.5px; color:var(--muted); overflow-wrap:anywhere;}
+  .p1-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin-bottom:10px;}
+  .p1-status{font-size:13.5px; margin:8px 0; min-height:20px;}
+  .p1-status.ok{color:var(--brand-dark);} .p1-status.err{color:var(--red);} .p1-status.wait{color:var(--gold);}
+  .p1-hist{width:100%; border-collapse:collapse; font-size:13px; margin-top:6px;}
+  .p1-hist td,.p1-hist th{border-bottom:1px solid var(--line); padding:4px 6px; text-align:right; overflow-wrap:anywhere;}
+  .p1-actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;}
+  .p1-actions .btn{padding:8px 14px; font-size:14px;}
+  details.p1-d{margin-top:8px;} details.p1-d summary{cursor:pointer; font-weight:700; color:var(--brand-dark);}
+  .p1-it{display:grid; grid-template-columns:1fr; gap:6px; border-top:1px dashed var(--line); padding:8px 0;}
 </style>
 </head>
 <body>
@@ -159,6 +183,13 @@
       <button id="nav-home" class="active" onclick="showPage('home')">الرئيسية</button>
       <button id="nav-calc" onclick="showPage('calc')">حاسبة التكلفة</button>
       <button id="nav-dash" onclick="showPage('dash')">منتجاتي</button>
+      <button id="nav-ing" onclick="showPage('ing')">المكونات</button>
+      <button id="nav-rec" onclick="showPage('rec')">الوصفات</button>
+      <button id="nav-stock" onclick="showPage('stock')">المخزن والمشتريات</button>
+      <button id="nav-sales" onclick="showPage('sales')">المبيعات والعملاء</button>
+      <button id="nav-expenses" onclick="showPage('expenses')">المصروفات</button>
+      <button id="nav-reports" onclick="showPage('reports')">التقارير</button>
+      <button id="nav-account" onclick="showPage('account')">دخول</button>
     </nav>
   </div>
 </header>
@@ -169,15 +200,15 @@
   <section id="page-home" class="page active">
     <div class="hero">
       <h1>اعرف مكسبك الحقيقي من كل منتج</h1>
-      <p>«احسب مكسبك» بيساعد أصحاب المطاعم والكافيهات والمشروعات المنزلية يحسبوا تكلفة منتجاتهم بدقة، ويعرفوا سعر البيع المناسب وصافي الربح وهامش الربح، من غير إكسل ولا حسابات معقدة.</p>
+      <p>«احسب مكسبك» بيساعد أصحاب المطاعم والكافيهات والمشروعات المنزلية يحسبوا تكلفة منتجاتهم بدقة، ويعرفوا سعر البيع المناسب والربح وهامش الربح، من غير إكسل ولا حسابات معقدة.</p>
       <button class="cta" onclick="showPage('calc')">ابدأ احسب دلوقتي ←</button>
     </div>
 
     <div class="features">
       <div class="feature"><div class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z"/><line x1="9.5" y1="8" x2="14.5" y2="8"/><line x1="9.5" y1="12" x2="14.5" y2="12"/></svg></div><h3>تكلفة دقيقة</h3><p>ادخل المكونات والكميات والتغليف والمصاريف الإضافية، والموقع يجمع لك إجمالي التكلفة تلقائياً.</p></div>
       <div class="feature"><div class="ico"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="2"/><circle cx="12" cy="12" r="2.5"/><line x1="6.5" y1="10" x2="6.51" y2="10"/><line x1="17.5" y1="14" x2="17.51" y2="14"/></svg></div><h3>سعر بيع صح</h3><p>حدد هامش الربح اللي نفسك فيه، والموقع يقترح لك سعر البيع المناسب فوراً.</p></div>
-      <div class="feature"><div class="ico"><svg class="ic" viewBox="0 0 24 24"><line x1="4" y1="20" x2="20" y2="20"/><rect x="6" y="12" width="3.4" height="8"/><rect x="11.3" y="8" width="3.4" height="12"/><rect x="16.6" y="5" width="3.4" height="15"/></svg></div><h3>ربح واضح</h3><p>شوف صافي الربح وهامش الربح لكل منتج، وقارن بين منتجاتك كلها من لوحة واحدة.</p></div>
-      <div class="feature"><div class="ico"><svg class="ic" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><line x1="10.5" y1="18" x2="13.5" y2="18"/></svg></div><h3>بيشتغل في أي مكان</h3><p>من الموبايل أو الكمبيوتر، ومنتجاتك بتتحفظ على جهازك حتى لو قفلت الصفحة.</p></div>
+      <div class="feature"><div class="ico"><svg class="ic" viewBox="0 0 24 24"><line x1="4" y1="20" x2="20" y2="20"/><rect x="6" y="12" width="3.4" height="8"/><rect x="11.3" y="8" width="3.4" height="12"/><rect x="16.6" y="5" width="3.4" height="15"/></svg></div><h3>ربح واضح</h3><p>شوف ربحك وهامش الربح لكل منتج، وقارن بين منتجاتك كلها من لوحة واحدة.</p></div>
+      <div class="feature"><div class="ico"><svg class="ic" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><line x1="10.5" y1="18" x2="13.5" y2="18"/></svg></div><h3>بيشتغل في أي مكان</h3><p>من الموبايل أو الكمبيوتر. سجل دخولك ومنتجاتك تتحفظ على الإنترنت وتفتح من أي جهاز، أو استخدمه من غير حساب وهتفضل محفوظة على جهازك.</p></div>
     </div>
 
     <div class="how">
@@ -203,7 +234,7 @@
 
     <div class="card">
       <h2><svg class="ic" viewBox="0 0 24 24"><line x1="10" y1="6" x2="20" y2="6"/><line x1="10" y1="12" x2="20" y2="12"/><line x1="10" y1="18" x2="20" y2="18"/><circle cx="5.5" cy="6" r="1"/><circle cx="5.5" cy="12" r="1"/><circle cx="5.5" cy="18" r="1"/></svg> المكونات</h2>
-      <p class="hint">لكل مكون: سعر الوحدة (مثلاً سعر الكيلو أو القطعة) والكمية اللي بتدخل في المنتج الواحد.</p>
+      <p class="hint">لكل مكون: اكتب السعر اللي بتشتريه بيه (الدقيق 12 جنيه الكيلو، البيض 3.5 جنيه للقطعة)، والكمية اللي بتستخدمها واختار وحدتها. مثال: سعر الكيلو 12 والكمية 50 جرام = 0.60 جنيه.</p>
       <table class="items" id="ing-table">
         <thead><tr><th>المكون</th><th class="num">سعر الوحدة</th><th class="num">الكمية</th><th class="rowtotal">التكلفة</th><th></th></tr></thead>
         <tbody></tbody>
@@ -251,7 +282,7 @@
       <div class="res-grid">
         <div class="res-box"><div class="lbl">إجمالي التكلفة</div><div class="val" id="r-cost">0 ج</div></div>
         <div class="res-box"><div class="lbl">سعر البيع</div><div class="val" id="r-price">0 ج</div></div>
-        <div class="res-box" id="r-profit-box"><div class="lbl">صافي الربح</div><div class="val" id="r-profit">0 ج</div></div>
+        <div class="res-box" id="r-profit-box"><div class="lbl">الربح</div><div class="val" id="r-profit">0 ج</div></div>
         <div class="res-box"><div class="lbl">هامش الربح</div><div class="val" id="r-margin">0%</div></div>
       </div>
       <div class="margin-note" id="r-note">ضيف المكونات والأسعار وهتظهر النتيجة هنا فوراً.</div>
@@ -267,227 +298,132 @@
   <section id="page-dash" class="page">
     <div class="card">
       <h2><svg class="ic" viewBox="0 0 24 24"><rect x="6" y="4.5" width="12" height="16.5" rx="2"/><path d="M9 4.5a3 3 0 0 1 6 0"/><line x1="9.5" y1="10.5" x2="14.5" y2="10.5"/><line x1="9.5" y1="14.5" x2="14.5" y2="14.5"/></svg> منتجاتي وأرباحها</h2>
-      <p class="hint">كل منتجاتك المحفوظة على الجهاز ده. اضغط «تعديل» عشان تفتح المنتج في الحاسبة وتغير فيه.</p>
+      <p class="hint" id="dash-hint">كل منتجاتك المحفوظة على الجهاز ده. اضغط «تعديل» عشان تفتح المنتج في الحاسبة وتغير فيه.</p>
       <div id="dash-list"></div>
+    </div>
+  </section>
+
+
+  <!-- ========== INGREDIENTS (phase 1) ========== -->
+  <section id="page-ing" class="page">
+    <div class="card">
+      <h2>المكونات</h2>
+      <p class="hint">اكتب سعر الشراء بالوحدة المعتادة: الدقيق والسكر بالكيلو، اللبن والزيت باللتر، البيض بالقطعة. في الوصفة اكتب الكمية بأي وحدة (200 جرام = 0.2 كيلو) والحساب بيتحول لوحده. لما تغير السعر، تكلفة كل الوصفات المربوطة بيه بتتحدث لوحدها، والتاريخ بيتسجل.</p>
+      <div id="ing-login" class="p1-banner" style="display:none;">سجل دخولك الأول من صفحة «دخول» عشان تستخدم المكونات والوصفات.</div>
+      <div id="ing-mode"></div>
+      <div id="ing-body" style="display:none;">
+        <div class="p1-grid">
+          <div><label for="ing-new-name">اسم المكون</label><input id="ing-new-name" type="text" maxlength="120" placeholder="دقيق"></div>
+          <div><label for="ing-new-unit">نوع المكون</label><select id="ing-new-unit"></select></div>
+          <div><label for="ing-new-price" id="ing-new-price-l">السعر (ج لكل كيلو)</label><input id="ing-new-price" type="number" min="0" step="any" placeholder="0"></div>
+          <div><label for="ing-new-min" id="ing-new-min-l">الحد الأدنى</label><input id="ing-new-min" type="number" min="0" step="any" placeholder="0"></div>
+        </div>
+        <div class="btn-row"><button class="btn btn-primary" id="ing-add-btn">إضافة مكون</button></div>
+        <div id="ing-add-status" class="p1-status"></div>
+        <div style="margin-top:14px;"><label style="display:inline;"><input type="checkbox" id="ing-show-arch" style="width:auto;"> اعرض المؤرشف</label></div>
+        <div id="ing-list" style="margin-top:10px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== RECIPES (phase 1) ========== -->
+  <section id="page-rec" class="page">
+    <div class="card">
+      <h2>الوصفات</h2>
+      <p class="hint">الوصفة بتحسب تكلفة القطعة من المكونات والكميات ونسبة الهالك وكمية الإنتاج. التغليف والتكاليف الأخرى بتتحسب من المنتج المربوط.</p>
+      <div id="rec-login" class="p1-banner" style="display:none;">سجل دخولك الأول من صفحة «دخول».</div>
+      <div id="rec-mode"></div>
+      <div id="rec-body" style="display:none;">
+        <div class="p1-grid">
+          <div><label for="rec-new-name">اسم الوصفة</label><input id="rec-new-name" type="text" maxlength="120" placeholder="كعك"></div>
+          <div><label for="rec-new-yield">كمية الإنتاج (قطعة)</label><input id="rec-new-yield" type="number" min="0" step="any" placeholder="10"></div>
+        </div>
+        <div id="rec-new-items"></div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" id="rec-new-additem">+ مكون</button>
+          <button class="btn btn-primary" id="rec-create-btn">حفظ الوصفة</button>
+        </div>
+        <div id="rec-create-status" class="p1-status"></div>
+        <div style="margin-top:14px;"><label style="display:inline;"><input type="checkbox" id="rec-show-arch" style="width:auto;"> اعرض المؤرشف</label></div>
+        <div id="rec-list" style="margin-top:10px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== ACCOUNT ========== -->
+  <section id="page-stock" class="page">
+    <div class="card"><h2>المخزن والمشتريات</h2>
+      <p class="hint">الموردين وفواتير الشراء والمخزون والجرد والهالك والخزن. كل عملية بتتسجل في سجل ثابت ومينفعش تتمسح.</p>
+      <div id="stock-login" class="p1-banner" style="display:none;">سجل دخولك الأول من صفحة «دخول».</div>
+    </div>
+    <div id="stock-body" style="display:none;"></div>
+  </section>
+
+  <!-- ========== SALES (phase 3) ========== -->
+  <section id="page-sales" class="page">
+    <div class="card"><h2>المبيعات والعملاء</h2>
+      <p class="hint">تسجيل البيع بالخصم والدفع والآجل، تحصيل الباقي، إلغاء البيع بنوعيه، ومرتجعات صالحة وتالفة، ولوحة المبيعات.</p>
+      <div id="sales-login" class="p1-banner" style="display:none;">سجل دخولك الأول من صفحة «دخول».</div>
+    </div>
+    <div id="sales-body" style="display:none;"></div>
+  </section>
+
+  <!-- ========== EXPENSES (phase 4) ========== -->
+  <section id="page-expenses" class="page">
+    <div class="card"><h2>المصروفات</h2>
+      <p class="hint">سجّل مصروف مدفوع أو مستحق. المصروف المسجل بيقلل الربح بعد المصروفات، والمدفوع بس هو اللي بيطلع من الخزنة.</p>
+      <div id="expenses-login" class="p1-banner" style="display:none;">سجل دخولك الأول من صفحة «دخول».</div>
+    </div>
+    <div id="expenses-body" style="display:none;"></div>
+  </section>
+
+  <!-- ========== REPORTS (phase 4) ========== -->
+  <section id="page-reports" class="page">
+    <div class="card"><h2>التقارير</h2>
+      <p class="hint">الأرباح بعد المصروفات المسجلة، قيمة المخزون، والحركة النقدية — مع تصدير CSV.</p>
+      <div id="reports-login" class="p1-banner" style="display:none;">سجل دخولك الأول من صفحة «دخول».</div>
+    </div>
+    <div id="reports-body" style="display:none;"></div>
+  </section>
+
+  <section id="page-account" class="page">
+    <div class="card" id="auth-logged-out">
+      <h2><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg> حسابك</h2>
+      <p class="hint">سجل دخولك أو اعمل حساب جديد عشان منتجاتك تتحفظ على الإنترنت وتفتحها من أي موبايل أو كمبيوتر. من غير حساب، المنتجات بتفضل محفوظة على الجهاز ده بس.</p>
+      <label for="auth-email">الإيميل</label>
+      <input id="auth-email" type="email" placeholder="example@mail.com" style="direction:ltr; text-align:right;">
+      <div style="height:10px"></div>
+      <label for="auth-pass">كلمة السر</label>
+      <input id="auth-pass" type="password" placeholder="٦ حروف أو أكتر" style="direction:ltr; text-align:right;">
+      <div class="btn-row" style="margin-top:14px;">
+        <button class="btn btn-primary" onclick="doLogin()">تسجيل دخول</button>
+        <button class="btn btn-ghost" onclick="doSignup()">حساب جديد</button>
+      </div>
+      <p class="hint" id="auth-msg" style="margin-top:12px;"></p>
+    </div>
+    <div class="card" id="auth-logged-in" style="display:none;">
+      <h2><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg> حسابك</h2>
+      <p class="hint" id="account-email"></p>
+      <p class="hint">منتجاتك بتتحفظ على الإنترنت وبتفتح من أي جهاز بتسجل منه دخولك.</p>
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="doLogout()">تسجيل خروج</button>
+      </div>
+      <h3 style="margin-top:18px;">نسخة احتياطية</h3>
+      <p class="hint">بتنزل ملف فيه بيانات مشروعك انت بس (المكونات والوصفات والمنتجات والتاريخ). مفيش فيه كلمة سر.</p>
+      <div class="btn-row"><button class="btn btn-primary" id="export-btn">تصدير نسخة احتياطية</button></div>
+      <p class="hint" id="export-msg" style="margin-top:10px;"></p>
+      <p class="hint" id="sync-msg" style="margin-top:12px;"></p>
     </div>
   </section>
 
 </main>
 
-<footer>احسب مكسبك — نسخة أولى تجريبية · بياناتك متسجلة على جهازك فقط</footer>
+<footer id="foot-note">احسب مكسبك © 2026 · وضع الضيف: بياناتك متسجلة على جهازك فقط</footer>
 
-<script>
-(function(){
-  const LS_KEY = 'e7seb_products_v1';
-  let products = loadProducts();
-  let editingId = null;
-  let marginTouched = false; // which field the user typed in last
-
-  /* ---------- page nav ---------- */
-  window.showPage = function(p){
-    document.querySelectorAll('.page').forEach(s=>s.classList.remove('active'));
-    document.getElementById('page-'+p).classList.add('active');
-    document.querySelectorAll('.nav-links button').forEach(b=>b.classList.remove('active'));
-    document.getElementById('nav-'+p).classList.add('active');
-    if(p==='dash') renderDash();
-    window.scrollTo({top:0});
-  };
-
-  /* ---------- rows ---------- */
-  function rowHtml(kind){
-    if(kind==='ing'){
-      return `<tr>
-        <td><input type="text" placeholder="اسم المكون" class="r-name"></td>
-        <td class="num"><input type="number" min="0" step="0.01" placeholder="0" class="r-price" oninput="recalc()"></td>
-        <td class="num"><input type="number" min="0" step="0.001" placeholder="0" class="r-qty" oninput="recalc()"></td>
-        <td class="rowtotal">0 ج</td>
-        <td><button class="del-btn" title="امسح السطر" onclick="delRow(this)">✕</button></td>
-      </tr>`;
-    }
-    return `<tr>
-      <td><input type="text" placeholder="اسم البند" class="r-name"></td>
-      <td class="num"><input type="number" min="0" step="0.01" placeholder="0" class="r-price" oninput="recalc()"></td>
-      <td class="rowtotal"></td>
-      <td><button class="del-btn" title="امسح السطر" onclick="delRow(this)">✕</button></td>
-    </tr>`;
-  }
-  window.addRow = function(kind, data){
-    const tbody = document.querySelector('#'+kind+'-table tbody');
-    tbody.insertAdjacentHTML('beforeend', rowHtml(kind));
-    if(data){
-      const tr = tbody.lastElementChild;
-      tr.querySelector('.r-name').value = data.name||'';
-      tr.querySelector('.r-price').value = data.price||'';
-      const q = tr.querySelector('.r-qty'); if(q) q.value = data.qty||'';
-    }
-    recalc();
-  };
-  window.delRow = function(btn){
-    btn.closest('tr').remove();
-    recalc();
-  };
-
-  function readRows(kind){
-    const rows=[];
-    document.querySelectorAll('#'+kind+'-table tbody tr').forEach(tr=>{
-      const name = tr.querySelector('.r-name').value.trim();
-      const price = Math.max(0, parseFloat(tr.querySelector('.r-price').value)||0);
-      const qEl = tr.querySelector('.r-qty');
-      const qty = qEl ? Math.max(0, parseFloat(qEl.value)||0) : 1;
-      const total = price*qty;
-      const tEl = tr.querySelector('.rowtotal');
-      if(qEl) tEl.textContent = fmt(total)+' ج';
-      if(name || price>0) rows.push({name:name||(kind==='ing'?'مكون':'بند'), price, qty, total});
-    });
-    return rows;
-  }
-
-  /* ---------- calc ---------- */
-  let calcState = {cost:0, price:0, profit:0, margin:0};
-  window.recalc = function(){
-    document.querySelectorAll('input[type=number]').forEach(el=>{
-      const v = parseFloat(el.value);
-      if(!isNaN(v) && v<0) el.value = '0';
-    });
-    const ings = readRows('ing');
-    const packs = readRows('pack');
-    const exps  = readRows('exp');
-    const cost = [...ings,...packs,...exps].reduce((s,r)=>s+r.total,0);
-
-    const mInput = document.getElementById('margin-input');
-    const pInput = document.getElementById('price-input');
-    let price = Math.max(0, parseFloat(pInput.value)||0);
-
-    if(marginTouched && mInput.value!=='' && cost>0){
-      const m = Math.min(95, Math.max(0, parseFloat(mInput.value)||0));
-      price = cost/(1-m/100);
-      pInput.value = Math.round(price*100)/100;
-    } else if(!marginTouched && pInput.value!=='' && cost>0){
-      // derive margin from price
-      const m = (price-cost)/price*100;
-      mInput.value = isFinite(m)? Math.round(m*10)/10 : '';
-    }
-
-    const profit = price - cost;
-    const margin = price>0 ? profit/price*100 : 0;
-    calcState = {cost, price, profit, margin};
-
-    document.getElementById('r-cost').textContent = fmt(cost)+' ج';
-    document.getElementById('r-price').textContent = fmt(price)+' ج';
-    document.getElementById('r-profit').textContent = fmt(profit)+' ج';
-    document.getElementById('r-margin').textContent = (Math.round(margin*10)/10)+'%';
-
-    const box = document.getElementById('r-profit-box');
-    box.classList.remove('profit-good','profit-bad');
-    if(cost>0 && price>0) box.classList.add(profit>=0?'profit-good':'profit-bad');
-
-    const note = document.getElementById('r-note');
-    if(cost<=0){ note.textContent='ضيف المكونات والأسعار وهتظهر النتيجة هنا فوراً.'; }
-    else if(price<=0){ note.textContent='إجمالي تكلفة المنتج '+fmt(cost)+' جنيه. اكتب هامش الربح أو سعر البيع عشان تشوف مكسبك.'; }
-    else if(profit<0){ note.textContent='تحذير: انت بتبيع بأقل من التكلفة! بتحقق خسارة '+fmt(-profit)+' جنيه في كل قطعة.'; }
-    else { note.textContent='كل قطعة بتبيعها بتحققلك '+fmt(profit)+' جنيه صافي ربح ('+(Math.round(margin*10)/10)+'% من سعر البيع).'; }
-  };
-  window.onMarginInput = function(){ marginTouched = true; recalc(); };
-  window.onPriceInput  = function(){ marginTouched = false; recalc(); };
-
-  function fmt(n){
-    if(Math.abs(n)>=100) return Math.round(n).toLocaleString('en-EG');
-    return (Math.round(n*100)/100).toLocaleString('en-EG');
-  }
-
-  /* ---------- save / load ---------- */
-  function loadProducts(){
-    try{ return JSON.parse(localStorage.getItem(LS_KEY))||[]; }catch(e){ return []; }
-  }
-  function persist(){ localStorage.setItem(LS_KEY, JSON.stringify(products)); }
-
-  window.saveProduct = function(){
-    const name = document.getElementById('prod-name').value.trim();
-    if(!name){ alert('اكتب اسم المنتج الأول 👆'); document.getElementById('prod-name').focus(); return; }
-    if(calcState.cost<=0){ alert('ضيف مكونات أو تكاليف الأول عشان نقدر نحسب.'); return; }
-    const rec = {
-      id: editingId || ('p'+Date.now()),
-      name,
-      ings: readRows('ing'), packs: readRows('pack'), exps: readRows('exp'),
-      cost: calcState.cost, price: calcState.price,
-      profit: calcState.profit, margin: calcState.margin,
-      savedAt: new Date().toISOString()
-    };
-    const i = products.findIndex(p=>p.id===rec.id);
-    if(i>=0) products[i]=rec; else products.push(rec);
-    persist();
-    editingId = null;
-    alert('اتحفظ "'+name+'" وبقى في صفحة منتجاتي.');
-    showPage('dash');
-  };
-
-  window.resetForm = function(){
-    editingId = null;
-    document.getElementById('prod-name').value='';
-    document.getElementById('margin-input').value='';
-    document.getElementById('price-input').value='';
-    document.querySelectorAll('#ing-table tbody, #pack-table tbody, #exp-table tbody').forEach(t=>t.innerHTML='');
-    addRow('ing'); addRow('ing'); addRow('pack'); addRow('exp');
-    marginTouched = false;
-    recalc();
-  };
-
-  window.editProduct = function(id){
-    const p = products.find(x=>x.id===id); if(!p) return;
-    resetForm();
-    editingId = id;
-    document.getElementById('prod-name').value = p.name;
-    document.querySelectorAll('#ing-table tbody, #pack-table tbody, #exp-table tbody').forEach(t=>t.innerHTML='');
-    p.ings.forEach(r=>addRow('ing',r));
-    p.packs.forEach(r=>addRow('pack',r));
-    p.exps.forEach(r=>addRow('exp',r));
-    if(p.price>0){ document.getElementById('price-input').value = p.price; marginTouched=false; }
-    recalc();
-    showPage('calc');
-  };
-
-  window.deleteProduct = function(id){
-    const p = products.find(x=>x.id===id); if(!p) return;
-    if(!confirm('تمسح "'+p.name+'" نهائي؟')) return;
-    products = products.filter(x=>x.id!==id);
-    persist();
-    renderDash();
-  };
-
-  function renderDash(){
-    const el = document.getElementById('dash-list');
-    if(products.length===0){
-      el.innerHTML = '<div class="dash-empty"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg>لسه مفيش منتجات محفوظة.<br>روح لـ«حاسبة التكلفة» واحسب أول منتج واحفظه.</div>';
-      return;
-    }
-    let html = '<div class="dash-total">عدد المنتجات: '+products.length+'</div>';
-    products.slice().reverse().forEach(p=>{
-      const cls = p.profit>=0 ? 'pos' : 'neg';
-      html += `<div class="prod-row">
-        <div>
-          <div class="name">${esc(p.name)}</div>
-          <div class="meta">التكلفة: ${fmt(p.cost)} ج · سعر البيع: ${fmt(p.price)} ج</div>
-        </div>
-        <div class="nums">
-          <div class="p ${cls}">الربح: ${fmt(p.profit)} ج (${Math.round(p.margin*10)/10}%)</div>
-          <div style="margin-top:6px;">
-            <button class="mini-btn mini-edit" onclick="editProduct('${p.id}')"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/></svg> تعديل</button>
-            <button class="mini-btn mini-del" onclick="deleteProduct('${p.id}')"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg> مسح</button>
-          </div>
-        </div>
-      </div>`;
-    });
-    el.innerHTML = html;
-  }
-
-  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-
-  /* ---------- init ---------- */
-  addRow('ing'); addRow('ing'); addRow('pack'); addRow('exp');
-  const h = location.hash.replace('#','');
-  if(['home','calc','dash'].includes(h)) showPage(h);
-  recalc();
-})();
-</script>
+<script src="js/p0-calc.js?v=57"></script>
+<script src="js/p1.js?v=54"></script>
+<script src="js/p2.js?v=58"></script>
+<script src="js/p3b.js?v=60"></script>
+<script src="js/p4.js?v=54"></script>
 </body>
 </html>
