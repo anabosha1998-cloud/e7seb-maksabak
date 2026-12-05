@@ -271,7 +271,9 @@
     const priced = products.filter(p=>isFinite(Number(p.profit)) && Number(p.price)>0);
     if(priced.length===0){ box.innerHTML = ''; return; }
     const best = priced.reduce((a,b)=> Number(b.profit)>Number(a.profit) ? b : a);
-    const low  = priced.reduce((a,b)=> Number(b.margin)<Number(a.margin) ? b : a);
+    const winners = priced.filter(p=>Number(p.profit)>=0);
+    const lowPool = winners.length ? winners : priced;
+    const low  = lowPool.reduce((a,b)=> Number(b.margin)<Number(a.margin) ? b : a);
     const losing = products.filter(p=>isFinite(Number(p.profit)) && Number(p.profit)<0);
     const pct = x => Math.round(Number(x)*10)/10;
     let h = '<div class="sum-grid">';
