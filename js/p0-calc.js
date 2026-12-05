@@ -291,7 +291,7 @@
     const foot = document.getElementById('foot-note');
     const dh = document.getElementById('dash-hint');
     if(currentUser){
-      inEl.style.display=(authCard==='auth-logged-out' ? '' : 'none'); outEl.style.display='none';
+      inEl.style.display=(authCard==='auth-newpass' ? 'none' : ''); outEl.style.display='none';
       document.getElementById('account-email').textContent = 'مسجل دخولك بالإيميل: ' + currentUser.email;
       navBtn.textContent = 'حسابي';
       foot.textContent = 'احسب مكسبك © 2026 · بياناتك محفوظة على الإنترنت وبتفتح من أي جهاز';
@@ -424,7 +424,9 @@
     if(res && res.error){ newpassMsg(arAuthError(res.error)); return; }
     try{ history.replaceState(null,'',location.origin+location.pathname+'#account'); }catch(e){}
     await afterLogin();
-    showCard('auth-logged-out');
+    authCard='auth-logged-out';
+    ['auth-newpass','auth-forgot'].forEach(function(k){ var e=document.getElementById(k); if(e) e.style.display='none'; });
+    renderAuth();
     showPage('account');
     newpassMsg('');
   };
