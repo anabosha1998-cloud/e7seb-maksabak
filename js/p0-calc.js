@@ -399,6 +399,8 @@
     if(st===429 || /rate limit|too many|security purposes/i.test(m)) return 'بعتنالك طلبات كتير في وقت قصير. استنى دقيقة وجرب تاني.';
     if(/expired|invalid.*(token|jwt)|otp/i.test(m)) return 'اللينك انتهت صلاحيته أو استخدم قبل كده. اطلب لينك جديد.';
     if(/user not found|not found|invalid.*email/i.test(m)) return 'الإيميل ده مش مسجل عندنا. اتأكد منه أو اعمل حساب جديد.';
+    if(/same password|same_password/i.test(m)) return 'كلمة السر الجديدة لازم تكون مختلفة عن القديمة. اكتب واحدة جديدة.';
+    if(/weak password|weak_password|pwned/i.test(m)) return 'كلمة السر ضعيفة. اكتب واحدة أقوى فيها حروف وأرقام.';
     if(/password/i.test(m)) return 'كلمة السر مش مقبولة. لازم تكون ٦ حروف أو أكتر.';
     if(/network|fetch/i.test(m)) return 'مفيش اتصال بالإنترنت دلوقتي. جرب تاني لما النت يرجع.';
     return 'حصل خطأ، جرب تاني. (' + m + ')';
