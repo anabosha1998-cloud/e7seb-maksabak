@@ -413,7 +413,7 @@
     forgotMsg('ثانية واحدة...');
     var res = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
     if(res && res.error){ forgotMsg(arAuthError(res.error)); return; }
-    forgotMsg('تمام! لو الإيميل ده مسجل عندنا هيوصلك لينك دلوقتي. افتح الرسالة واضغط اللينك، وهترجع هنا تحط كلمة سر جديدة. لو ماجالكش، اتأكد من الإيميل أو استنى دقيقة وجرب تاني.');
+    forgotMsg('تمام! لو الإيميل ده مسجل عندنا هيوصلك لينك دلوقتي. افتح الرسالة واضغط اللينك، وهترجع هنا تحط كلمة سر جديدة. لو مش لاقيها في الإنبوكس، بص في مجلد السبام (Spam).');
   };
 
   window.doSetPassword = async function(){
