@@ -3,6 +3,7 @@
   let products = loadProducts();
   let editingId = null;
   let marginTouched = false; // which field the user typed in last
+  let authCard = 'auth-logged-out';
 
   /* ---------- units ---------- */
   // f = how many base units (gram / ml / piece) one of this unit holds
@@ -290,13 +291,13 @@
     const foot = document.getElementById('foot-note');
     const dh = document.getElementById('dash-hint');
     if(currentUser){
-      inEl.style.display=''; outEl.style.display='none';
+      inEl.style.display=(authCard==='auth-logged-out' ? '' : 'none'); outEl.style.display='none';
       document.getElementById('account-email').textContent = 'مسجل دخولك بالإيميل: ' + currentUser.email;
       navBtn.textContent = 'حسابي';
       foot.textContent = 'احسب مكسبك © 2026 · بياناتك محفوظة على الإنترنت وبتفتح من أي جهاز';
       dh.textContent = 'كل منتجاتك محفوظة على الإنترنت وبتفتح من أي جهاز بتسجل منه دخولك. اضغط «تعديل» عشان تفتح المنتج في الحاسبة وتغير فيه.';
     } else {
-      inEl.style.display='none'; outEl.style.display='';
+      inEl.style.display='none'; outEl.style.display=(authCard==='auth-logged-out' ? '' : 'none');
       navBtn.textContent = 'دخول';
       foot.textContent = 'احسب مكسبك © 2026 · وضع الضيف: بياناتك متسجلة على جهازك فقط';
       dh.textContent = 'كل منتجاتك المحفوظة على الجهاز ده. اضغط «تعديل» عشان تفتح المنتج في الحاسبة وتغير فيه. ولو سجلت دخولك من صفحة «حسابك» منتجاتك هتتحفظ على الإنترنت وتفتح من أي جهاز.';
@@ -376,6 +377,7 @@
 
   /* ---------- password reset ---------- */
   function showCard(id){
+    authCard = id;
     ['auth-logged-out','auth-forgot','auth-newpass'].forEach(function(k){
       var el=document.getElementById(k); if(el) el.style.display = (k===id ? '' : 'none');
     });
@@ -421,9 +423,10 @@
     var res = await sb.auth.updateUser({ password: p1 });
     if(res && res.error){ newpassMsg(arAuthError(res.error)); return; }
     try{ history.replaceState(null,'',location.origin+location.pathname+'#account'); }catch(e){}
-    newpassMsg('تم تغيير كلمة السر ✓ وانت مسجل دخولك دلوقتي.');
     await afterLogin();
+    showCard('auth-logged-out');
     showPage('account');
+    newpassMsg('');
   };
 
   /* ---------- init ---------- */
