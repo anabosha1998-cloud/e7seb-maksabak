@@ -344,11 +344,11 @@
   async function syncFromCloud(){
     if(!sb || !currentUser) return;
     syncMsg('بنجيب منتجاتك من الإنترنت...');
-    const { data, error } = await sb.from('products').select('payload');
+    const { data, error } = await sb.from('products').select('payload,archived_at');
     if(error){ syncMsg('معرفناش نجيب بياناتك من الإنترنت: ' + error.message); return; }
-    const cloud = (data||[]).map(r=>r.payload);
+    const rows = data||[]; const archIds = rows.filter(r=>r.archived_at).map(r=>r.payload&&r.payload.id); const cloud = rows.filter(r=>!r.archived_at).map(r=>r.payload);
     const local = loadProducts();
-    const missing = local.filter(lp=>!cloud.find(cp=>cp.id===lp.id));
+    const missing = local.filter(lp=>!cloud.find(cp=>cp.id===lp.id) && archIds.indexOf(lp.id)<0);
     if(missing.length>0){
       if(confirm('لقينا '+missing.length+' منتج محفوظ على جهازك. ننقلهم لحسابك عشان تلاقيهم على أي جهاز؟')){
         const rows = missing.map(p=>({ id:p.id, user_id:currentUser.id, name:p.name, payload:p }));
