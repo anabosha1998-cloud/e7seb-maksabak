@@ -62,7 +62,17 @@
     st.textContent = '#ex-banner{display:flex;gap:10px;align-items:flex-start;background:#eaf6f0;border:1px solid #b9e0cd;border-radius:14px;padding:12px 14px;margin-bottom:14px}'
       + '#ex-banner .ex-tag{flex:0 0 auto;background:#0f6b4f;color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;margin-top:2px}'
       + '#ex-banner .ex-body{font-size:13.5px;color:#25483a;line-height:1.75}'
-      + '@media (max-width:560px){#ex-banner{flex-direction:column;gap:6px}#ex-banner .ex-tag{align-self:flex-start}}';
+      + '@media (max-width:560px){#ex-banner{flex-direction:column;gap:6px}#ex-banner .ex-tag{align-self:flex-start}}'
+      + '#dash-summary{margin-bottom:14px}'
+      + '.sum-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}'
+      + '.sum-box{border:1px solid #e3eaee;border-radius:14px;padding:12px 14px;background:#fff}'
+      + '.sum-box .lbl{font-size:12px;color:#6b7c86;margin-bottom:6px}'
+      + '.sum-box .val{font-size:15px;font-weight:700;color:#1f2d24;line-height:1.45}'
+      + '.sum-box .sub{font-size:13px;color:#41525c;margin-top:5px;line-height:1.6}'
+      + '.sum-box.good{border-color:#b9e0cd;background:#f2faf6}.sum-box.good .val{color:#0f6b4f}'
+      + '.sum-box.warn{border-color:#f3dca5;background:#fdf8ec}.sum-box.warn .val{color:#8a5a00}'
+      + '.sum-box.bad{border-color:#f3c0c0;background:#fdf1f1}.sum-box.bad .val{color:#c0392b}'
+      + '@media (max-width:560px){.sum-grid{grid-template-columns:1fr}}';
     document.head.appendChild(st);
   })();
 
@@ -255,7 +265,29 @@
     renderDash();
   };
 
+  function renderSummary(){
+    const box = document.getElementById('dash-summary');
+    if(!box) return;
+    const priced = products.filter(p=>isFinite(Number(p.profit)) && Number(p.price)>0);
+    if(priced.length===0){ box.innerHTML = ''; return; }
+    const best = priced.reduce((a,b)=> Number(b.profit)>Number(a.profit) ? b : a);
+    const low  = priced.reduce((a,b)=> Number(b.margin)<Number(a.margin) ? b : a);
+    const losing = products.filter(p=>isFinite(Number(p.profit)) && Number(p.profit)<0);
+    const pct = x => Math.round(Number(x)*10)/10;
+    let h = '<div class="sum-grid">';
+    h += '<div class="sum-box good"><div class="lbl">أعلى ربح للقطعة</div><div class="val">'+esc(best.name)+'</div><div class="sub">'+fmt(best.profit)+' ج في القطعة · هامش '+pct(best.margin)+'%</div></div>';
+    h += '<div class="sum-box warn"><div class="lbl">أقل هامش ربح</div><div class="val">'+esc(low.name)+'</div><div class="sub">هامش '+pct(low.margin)+'% · ربح '+fmt(low.profit)+' ج في القطعة</div></div>';
+    if(losing.length){
+      h += '<div class="sum-box bad"><div class="lbl">منتجات خسرانة</div><div class="val">'+losing.length+' منتج</div><div class="sub">'+losing.map(p=>esc(p.name)).join(' · ')+'</div></div>';
+    } else {
+      h += '<div class="sum-box"><div class="lbl">منتجات خسرانة</div><div class="val">مفيش</div><div class="sub">كل منتجاتك بتبيع أعلى من التكلفة.</div></div>';
+    }
+    h += '</div>';
+    box.innerHTML = h;
+  }
+
   function renderDash(){
+    renderSummary();
     const el = document.getElementById('dash-list');
     if(products.length===0){
       el.innerHTML = '<div class="dash-empty"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg>لسه مفيش منتجات محفوظة.<br>روح لـ«حاسبة التكلفة» واحسب أول منتج واحفظه.</div>';
@@ -493,7 +525,7 @@
   /* ---------- init ---------- */
   addRow('ing'); addRow('ing'); addRow('pack'); addRow('exp');
   const h = location.hash.replace('#','');
-  if(['home','calc','dash','ing','rec','account'].includes(h)) showPage(h);
+  if(['home','calc','dash','ing','rec','about','account'].includes(h)) showPage(h);
   var hp = new URLSearchParams(h);
   if(hp.get('type')==='recovery' || hp.get('error_code')==='otp_expired'){
     showPage('account');
