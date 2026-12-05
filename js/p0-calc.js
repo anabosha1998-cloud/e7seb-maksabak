@@ -176,8 +176,10 @@
   window.onPriceInput  = function(){ marginTouched = false; recalc(); };
 
   function fmt(n){
-    if(Math.abs(n)>=100) return Math.round(n).toLocaleString('en-EG');
-    return (Math.round(n*100)/100).toLocaleString('en-EG');
+    const v = Number(n);
+    if(!isFinite(v)) return '—';
+    if(Math.abs(v)>=100) return Math.round(v).toLocaleString('en-EG');
+    return (Math.round(v*100)/100).toLocaleString('en-EG');
   }
 
   /* ---------- save / load ---------- */
@@ -249,14 +251,14 @@
     }
     let html = '<div class="dash-total">عدد المنتجات: '+products.length+'</div>';
     products.slice().reverse().forEach(p=>{
-      const cls = p.profit>=0 ? 'pos' : 'neg';
+      const _f=Number(p.profit), _m=Number(p.margin), _ok=isFinite(_f); const cls = !_ok ? '' : (p.profit>=0 ? 'pos' : 'neg');
       html += `<div class="prod-row">
         <div>
           <div class="name">${esc(p.name)}</div>
-          <div class="meta">التكلفة: ${fmt(p.cost)} ج · سعر البيع: ${fmt(p.price)} ج</div>
+          <div class="meta">التكلفة: ${fmt(p.cost)} ج · سعر البيع: ${isFinite(Number(p.price))&&Number(p.price)>0 ? fmt(p.price)+' ج' : 'لسه محددتش'}</div>
         </div>
         <div class="nums">
-          <div class="p ${cls}">الربح: ${fmt(p.profit)} ج (${Math.round(p.margin*10)/10}%)</div>
+          <div class="p ${cls}">${_ok ? ('الربح: '+fmt(p.profit)+' ج ('+(isFinite(_m)?Math.round(_m*10)/10:0)+'%)') : 'الربح: لسه محددتش'}</div>
           <div style="margin-top:6px;">
             <button class="mini-btn mini-edit" onclick="editProduct('${safeId(p.id)}')"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/></svg> تعديل</button>
             <button class="mini-btn mini-del" onclick="deleteProduct('${safeId(p.id)}')"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg> مسح</button>
