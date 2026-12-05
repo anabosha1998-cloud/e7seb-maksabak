@@ -35,8 +35,8 @@
   (function(){
     const st = document.createElement('style');
     st.textContent = 'table.items .unit-cell{white-space:nowrap}'
-      + 'table.items .unit-cell input{width:100%;min-width:0}'
-      + 'table.items .unit-cell select{width:100%;margin-top:3px;font-size:11.5px;padding:2px 2px;border:1px solid #d5dde3;border-radius:6px;background:#fff;color:#33414b}'
+      + 'table.items .unit-cell input{display:block;box-sizing:border-box;width:100%;min-width:0}'
+      + 'table.items .unit-cell select{display:block;box-sizing:border-box;width:100%;margin-top:3px;font-size:11.5px;padding:2px 2px;border:1px solid #d5dde3;border-radius:6px;background:#fff;color:#33414b}'
       + 'table.items .pu-hint{display:block;font-size:11px;color:#6b7c86;margin-top:3px;white-space:nowrap}'
       + '@media (max-width:560px){'
       + ' #ing-table thead{display:none}'
