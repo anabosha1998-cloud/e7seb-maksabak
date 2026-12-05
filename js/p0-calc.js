@@ -57,6 +57,15 @@
     if(hint) hint.textContent = 'لكل مكون: اكتب السعر اللي بتشتريه بيه (الدقيق 12 جنيه الكيلو، البيض 3.5 جنيه للقطعة)، والكمية اللي بتستخدمها واختار وحدتها. مثال: سعر الكيلو 12 والكمية 50 جرام = 0.60 جنيه.';
   })();
 
+  (function(){
+    const st = document.createElement('style');
+    st.textContent = '#ex-banner{display:flex;gap:10px;align-items:flex-start;background:#eaf6f0;border:1px solid #b9e0cd;border-radius:14px;padding:12px 14px;margin-bottom:14px}'
+      + '#ex-banner .ex-tag{flex:0 0 auto;background:#0f6b4f;color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;margin-top:2px}'
+      + '#ex-banner .ex-body{font-size:13.5px;color:#25483a;line-height:1.75}'
+      + '@media (max-width:560px){#ex-banner{flex-direction:column;gap:6px}#ex-banner .ex-tag{align-self:flex-start}}';
+    document.head.appendChild(st);
+  })();
+
   /* ---------- page nav ---------- */
   window.showPage = function(p){
     document.querySelectorAll('.page').forEach(s=>s.classList.remove('active'));
@@ -206,12 +215,14 @@
     persist();
     cloudUpsert(rec);
     editingId = null;
+    removeExampleBanner();
     alert('اتحفظ "'+name+'" وبقى في صفحة منتجاتي.');
     showPage('dash');
   };
 
   window.resetForm = function(){
     editingId = null;
+    removeExampleBanner();
     document.getElementById('prod-name').value='';
     document.getElementById('margin-input').value='';
     document.getElementById('price-input').value='';
@@ -433,6 +444,52 @@
     newpassMsg('');
   };
 
+  /* ---------- ready worked example (shown once, on a first visit) ---------- */
+  const EX_KEY = 'e7seb_example_v1';
+  const EXAMPLE = {
+    name: 'كوباية قهوة تركي',
+    ings: [
+      {name:'بن تركي محوج', price:600, qty:7, pu:'kg', qu:'g'},
+      {name:'سكر', price:36, qty:5, pu:'kg', qu:'g'}
+    ],
+    packs: [{name:'كوباية ورق 4 أونصة + غطا', price:0.65}],
+    exps:  [{name:'غاز وكهربا وعمالة (نصيب الكوباية)', price:1.50}],
+    price: 15
+  };
+  function removeExampleBanner(){
+    const b = document.getElementById('ex-banner');
+    if(b) b.remove();
+  }
+  function showExampleBanner(){
+    const page = document.getElementById('page-calc');
+    if(!page || document.getElementById('ex-banner')) return;
+    const card = page.querySelector('.card');
+    if(!card) return;
+    const div = document.createElement('div');
+    div.id = 'ex-banner';
+    div.className = 'ex-banner';
+    div.innerHTML = '<div class="ex-tag">مثال جاهز</div>'
+      + '<div class="ex-body"><b>الكوباية اللي قدامك دي مثال محسوب بأسعار السوق المصري</b> '
+      + '(بن 600 ج/كيلو، سكر 36 ج/كيلو، كوباية وغطا، ومصاريف غاز وعمالة). '
+      + 'شوف التكلفة والربح في «النتيجة» تحت، غيّر أي رقم وشوف الحساب بيتغير لوحده، '
+      + 'أو اضغط «امسح وابدأ من جديد» وتكتب منتجك انت.</div>';
+    card.parentNode.insertBefore(div, card);
+  }
+  function loadExample(){
+    editingId = null;
+    document.getElementById('prod-name').value = EXAMPLE.name;
+    document.querySelectorAll('#ing-table tbody, #pack-table tbody, #exp-table tbody').forEach(t=>t.innerHTML='');
+    EXAMPLE.ings.forEach(r=>addRow('ing', r));
+    EXAMPLE.packs.forEach(r=>addRow('pack', r));
+    EXAMPLE.exps.forEach(r=>addRow('exp', r));
+    document.getElementById('price-input').value = EXAMPLE.price;
+    document.getElementById('margin-input').value = '';
+    marginTouched = false;
+    recalc();
+    showExampleBanner();
+    try{ localStorage.setItem(EX_KEY,'1'); }catch(e){}
+  }
+
   /* ---------- init ---------- */
   addRow('ing'); addRow('ing'); addRow('pack'); addRow('exp');
   const h = location.hash.replace('#','');
@@ -447,6 +504,7 @@
       showCard('auth-newpass');
     }
   }
+  if(!hp.get('type') && !hp.get('error') && !hp.get('error_code') && products.length===0 && !localStorage.getItem(EX_KEY)) loadExample();
   recalc();
   renderAuth();
   if(sb){
