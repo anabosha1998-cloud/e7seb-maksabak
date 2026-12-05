@@ -400,6 +400,33 @@
         <button class="btn btn-ghost" onclick="doSignup()">حساب جديد</button>
       </div>
       <p class="hint" id="auth-msg" style="margin-top:12px;"></p>
+      <p class="hint" style="margin-top:10px;"><a href="#" onclick="showForgot();return false;" style="color:#0d7a6f; font-weight:700;">نسيت كلمة السر؟</a></p>
+    </div>
+
+    <div class="card" id="auth-forgot" style="display:none;">
+      <h2>استعادة كلمة السر</h2>
+      <p class="hint">اكتب الإيميل اللي سجلت بيه، وهنبعتلك لينك تعمل منه كلمة سر جديدة.</p>
+      <label for="forgot-email">الإيميل</label>
+      <input id="forgot-email" type="email" placeholder="example@mail.com" style="direction:ltr; text-align:right;">
+      <div class="btn-row" style="margin-top:14px;">
+        <button class="btn btn-primary" onclick="doForgot()">ابعتلي لينك الاستعادة</button>
+        <button class="btn btn-ghost" onclick="hideForgot()">رجوع</button>
+      </div>
+      <p class="hint" id="forgot-msg" style="margin-top:12px;"></p>
+    </div>
+
+    <div class="card" id="auth-newpass" style="display:none;">
+      <h2>كلمة سر جديدة</h2>
+      <p class="hint">اكتب كلمة السر الجديدة مرتين، وبعد كده هتفضل مسجل دخولك على طول.</p>
+      <label for="newpass-1">كلمة السر الجديدة</label>
+      <input id="newpass-1" type="password" placeholder="٦ حروف أو أكتر" style="direction:ltr; text-align:right;">
+      <div style="height:10px"></div>
+      <label for="newpass-2">اكتبها تاني</label>
+      <input id="newpass-2" type="password" placeholder="٦ حروف أو أكتر" style="direction:ltr; text-align:right;">
+      <div class="btn-row" style="margin-top:14px;">
+        <button class="btn btn-primary" onclick="doSetPassword()">احفظ كلمة السر</button>
+      </div>
+      <p class="hint" id="newpass-msg" style="margin-top:12px;"></p>
     </div>
     <div class="card" id="auth-logged-in" style="display:none;">
       <h2><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg> حسابك</h2>
@@ -420,7 +447,7 @@
 
 <footer id="foot-note">احسب مكسبك © 2026 · وضع الضيف: بياناتك متسجلة على جهازك فقط</footer>
 
-<script src="js/p0-calc.js?v=62"></script>
+<script src="js/p0-calc.js?v=63"></script>
 <script src="js/p1.js?v=54"></script>
 <script src="js/p2.js?v=58"></script>
 <script src="js/p3b.js?v=60"></script>
