@@ -135,6 +135,9 @@
   .dash-total{background:var(--gold-soft); border:1px solid #f0dcbb; border-radius:14px; padding:14px 18px; font-weight:700; color:var(--gold); margin-bottom:16px;}
 
   footer{text-align:center; color:var(--muted); font-size:13px; padding:24px 0 32px;}
+  .card h3{font-size:15.5px; margin:16px 0 6px; color:var(--brand-dark);}
+  #page-about p{margin:0 0 6px; line-height:1.9;}
+  #page-about a{color:var(--brand); text-decoration:none; border-bottom:1px dashed var(--brand);}
 
   /* ===== Inline SVG icons (render on any device, no emoji font needed) ===== */
   svg.ic{fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;}
@@ -190,6 +193,7 @@
       <button id="nav-expenses" onclick="showPage('expenses')">المصروفات</button>
       <button id="nav-reports" onclick="showPage('reports')">التقارير</button>
       <button id="nav-account" onclick="showPage('account')">دخول</button>
+      <button id="nav-about" onclick="showPage('about')">عن الموقع</button>
     </nav>
   </div>
 </header>
@@ -299,6 +303,7 @@
     <div class="card">
       <h2><svg class="ic" viewBox="0 0 24 24"><rect x="6" y="4.5" width="12" height="16.5" rx="2"/><path d="M9 4.5a3 3 0 0 1 6 0"/><line x1="9.5" y1="10.5" x2="14.5" y2="10.5"/><line x1="9.5" y1="14.5" x2="14.5" y2="14.5"/></svg> منتجاتي وأرباحها</h2>
       <p class="hint" id="dash-hint">كل منتجاتك المحفوظة على الجهاز ده. اضغط «تعديل» عشان تفتح المنتج في الحاسبة وتغير فيه.</p>
+      <div id="dash-summary"></div>
       <div id="dash-list"></div>
     </div>
   </section>
@@ -347,6 +352,32 @@
         <div style="margin-top:14px;"><label style="display:inline;"><input type="checkbox" id="rec-show-arch" style="width:auto;"> اعرض المؤرشف</label></div>
         <div id="rec-list" style="margin-top:10px;"></div>
       </div>
+    </div>
+  </section>
+
+  <!-- ========== ABOUT / TRUST ========== -->
+  <section id="page-about" class="page">
+    <div class="card">
+      <h2>عن الموقع</h2>
+      <p class="hint">«احسب مكسبك» أداة مجانية لأصحاب المشاريع الصغيرة في مصر: كافيهات ومطاعم ومشاريع منزلية. بتحسب تكلفة المنتج وربحه بدل التخمين.</p>
+
+      <h3>مين اللي بيديره</h3>
+      <p>الموقع بيديره <b>يوسف محمود</b>.</p>
+
+      <h3>بياناتك بتتخزن فين</h3>
+      <p>المنتجات اللي بتحفظها بتتخزن في متصفح جهازك. ولما تسجل دخول، بتتزامن كمان مع قاعدة بيانات سحابية مربوطة بحسابك، عشان تفتحها من أي جهاز. مفيش حد تاني بيشوف بياناتك.</p>
+
+      <h3>نسخة احتياطية</h3>
+      <p>فيه نسخة احتياطية من قاعدة البيانات محفوظة عندنا. لكن لو بتستخدم الموقع من غير حساب، بياناتك على جهازك بس، فلو مسحت بيانات المتصفح هتضيع.</p>
+
+      <h3>الأرقام تقديرية</h3>
+      <p>كل الحسابات مبنية على الأسعار والتكاليف اللي انت بتكتبها، فهي تقدير مفيد للتسعير مش ربح نهائي. الأسعار بتتغير، وفيه حاجات زي الهالك والتوصيل والضرايب ممكن تختلف من وقت للتاني.</p>
+
+      <h3>مفيش إعلانات</h3>
+      <p>الموقع مجاني، من غير إعلانات، ومفيش بيع لبياناتك لأي طرف تاني.</p>
+
+      <h3>تواصل</h3>
+      <p>لو عندك سؤال أو حاجة مش شغالة: <a href="mailto:ana.bosha1998@gmail.com" dir="ltr">ana.bosha1998@gmail.com</a></p>
     </div>
   </section>
 
@@ -448,7 +479,7 @@
 
 <footer id="foot-note">احسب مكسبك © 2026 · وضع الضيف: بياناتك متسجلة على جهازك فقط</footer>
 
-<script src="js/p0-calc.js?v=69"></script>
+<script src="js/p0-calc.js?v=70"></script>
 <script src="js/p1.js?v=54"></script>
 <script src="js/p2.js?v=58"></script>
 <script src="js/p3b.js?v=60"></script>
