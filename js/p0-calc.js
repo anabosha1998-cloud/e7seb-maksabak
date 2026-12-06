@@ -359,8 +359,13 @@
     authMsg('ثانية واحدة...');
     const { data, error } = await sb.auth.signUp({ email, password: pass, options:{ emailRedirectTo: location.origin + location.pathname } });
     if(error){ authMsg('حصل خطأ: ' + error.message); return; }
-    if(data.session){ authMsg(''); await afterLogin(); }
-    else authMsg('تمام! بعنالك إيميل تأكيد. افتحه واضغط لينك التأكيد، وبعدين ارجع هنا سجل دخول.');
+    if(data.session){
+      authMsg('');
+      await afterLogin();
+      showPage('calc');
+      authMsg('أهلاً بيك! حسابك جاهز، وانتقلت للحاسبة على طول.');
+    }
+    else authMsg('تمام! بعنالك إيميل تأكيد. افتحه واضغط لينك التأكيد، وبعدين ارجع هنا سجل دخول. ولو مالقيتش الرسالة بص في مجلد السبام (Spam).');
   };
 
   window.doLogin = async function(){
