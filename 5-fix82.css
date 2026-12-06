@@ -1,0 +1,12 @@
+/* Build 82 — بقايا الأخضر القديم في ستايلات الصفحات الداخلية (p2/p3/p4) */
+body .p3-tabs button.active,
+body .p2-tabs button.active,
+body .p4-tabs button.active{background:#55CDB0!important;color:#0B2B26!important;border-color:#55CDB0!important}
+body .p2-ok,body .p3-ok,body .p4-paid{color:#16A34A!important}
+body .p4-total{border-top-color:#172554!important}
+body .p2-sum,body .p3-sum{background:#F1F6FB!important}
+body .p3-note,body .p4-note{color:#6B7794!important}
+body .p2-tbl th,body .p2-tbl td,body .p3-tbl th,body .p3-tbl td{border-bottom-color:#E4E9F4!important}
+body .p3-kpi>div,body .p4-kpi>div{border-color:#E4E9F4!important}
+body .p2-box,body .p3-box{border-color:#E4E9F4!important}
+body .p3-acts button,body .p4-acts button{border-color:#E4E9F4!important}
