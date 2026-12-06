@@ -321,8 +321,8 @@
   function safeId(x){ return String(x==null?'':x).replace(/[^A-Za-z0-9_-]/g,''); }
 
   /* ---------- cloud (Supabase) ---------- */
-  const SB_URL = 'https://mewsgqpvjfjkjhhqcsqp.supabase.co';
-  const SB_KEY = 'sb_publishable_zss2YA5cLEBv6hGKKjs39A_CpMAeH0n';
+  const SB_URL = 'https://kdjaajwhfnidwfuljuqw.supabase.co';
+  const SB_KEY = 'sb_publishable_pSZ5exrq-JgvH53ulCgWdw_hHH3X34s';
   let sb = null, currentUser = null;
   try{ if(window.supabase) sb = window.supabase.createClient(SB_URL, SB_KEY); }catch(e){ sb = null; }
   window.__e7sb = sb;  // publishable-key client only, used by the ingredients/recipes screens
@@ -410,10 +410,32 @@
     syncMsg('منتجاتك متزامنة مع الإنترنت ✓');
   }
 
+  function isPlanBlocked(err){
+    if(!err) return false;
+    var m = (err.message||'') + ' ' + (err.details||'') + ' ' + (err.hint||'');
+    return /subscription_required|row-level security|policy/i.test(m) || err.code==='42501';
+  }
+  function showPlanBlocked(){
+    var box = document.getElementById('plan-block');
+    if(!box){
+      box = document.createElement('div');
+      box.id = 'plan-block';
+      box.style.cssText = 'position:fixed;inset:auto 16px 16px 16px;z-index:9999;background:#fff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:16px;max-width:460px;margin:0 auto;font-family:inherit;direction:rtl;text-align:right';
+      document.body.appendChild(box);
+    }
+    box.innerHTML = '<div style="font-weight:800;margin-bottom:6px">الخطة المجانية بتسمح بمنتج واحد</div>'
+      + '<div style="font-size:14px;line-height:1.6;color:#334155">المنتج الأول اتحفظ تمام. عشان تضيف منتج تاني وتستخدم المكونات والمخزن والمبيعات والتقارير، اختار خطة اشتراك.</div>'
+      + '<div style="display:flex;gap:8px;margin-top:12px"><a href="#subscribe" onclick="showPage(\'subscribe\');var b=document.getElementById(\'plan-block\');if(b)b.remove();" style="background:#0f766e;color:#fff;padding:9px 14px;border-radius:10px;text-decoration:none;font-weight:700">شوف الخطط</a>'
+      + '<button onclick="var b=document.getElementById(\'plan-block\');if(b)b.remove()" style="background:#f1f5f9;border:0;padding:9px 14px;border-radius:10px;font-weight:700;cursor:pointer">بعدين</button></div>';
+    box.style.display='block';
+  }
   async function cloudUpsert(p){
     if(!sb || !currentUser) return;
     const { error } = await sb.from('products').upsert({ id:p.id, user_id:currentUser.id, name:p.name, payload:p });
-    if(error) syncMsg('المنتج اتحفظ على جهازك، بس معرفناش نحفظه على الإنترنت: '+error.message);
+    if(error){
+      if(isPlanBlocked(error)) showPlanBlocked();
+      else syncMsg('المنتج اتحفظ على جهازك، بس معرفناش نحفظه على الإنترنت: '+error.message);
+    }
   }
   async function cloudDelete(id){
     if(!sb || !currentUser) return;
