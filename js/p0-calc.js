@@ -83,6 +83,7 @@
     document.querySelectorAll('.nav-links button').forEach(b=>b.classList.remove('active'));
     document.getElementById('nav-'+p).classList.add('active');
     if(p==='dash') renderDash();
+    if(p==='subscribe') renderSubscribe();
     if(window.P1 && window.P1.onShow) window.P1.onShow(p);
     if(window.P2 && window.P2.onShow) window.P2.onShow(p);
     window.scrollTo({top:0});
@@ -524,10 +525,53 @@
     try{ localStorage.setItem(EX_KEY,'1'); }catch(e){}
   }
 
+  /* ---------- subscribe page (prices + payment in one place) ---------- */
+  const PAY_NUMBER = '01015506124';          // فودافون كاش / إنستاباي
+  const PAY_WHATSAPP = '201015506124';
+  const PLANS = [
+    {key:'m1', name:'شهري',      price:200,  note:'٣٠ يوم',  badge:''},
+    {key:'m3', name:'٣ شهور',    price:500,  note:'٩٠ يوم',  badge:'الأكثر اختيارًا'},
+    {key:'y1', name:'سنة كاملة', price:1600, note:'٣٦٥ يوم', badge:'أوفر'}
+  ];
+  function renderSubscribe(){
+    const el = document.getElementById('sub-body');
+    if(!el || el.dataset.done==='1') return;
+    let h = '<div class="free-box"><div class="free-tag">مجاني</div><div class="free-text">'
+      + 'تقدر تحسب <b>منتج واحد</b> كامل — المكونات والتغليف والمصاريف وسعر البيع — وتشوف التكلفة والربح والهامش، '
+      + 'من غير تسجيل ومن غير فلوس. لما تحتاج تحسب منتجات أكتر وتستخدم باقي الأقسام، اختار خطة من اللي تحت.'
+      + '</div></div>';
+    h += '<div class="plans">';
+    PLANS.forEach(p=>{
+      h += '<div class="plan'+(p.badge==='الأكثر اختيارًا'?' best':'')+'">'
+        + (p.badge ? '<div class="badge">'+p.badge+'</div>' : '')
+        + '<div class="pname">'+p.name+'</div>'
+        + '<div class="pprice">'+p.price+'<span> ج</span></div>'
+        + '<div class="pnote">'+p.note+'</div>'
+        + '<ul><li>منتجات غير محدودة</li><li>المكونات والوصفات والمخزن</li><li>المبيعات والمصروفات والتقارير</li><li>تصدير بياناتك</li></ul>'
+        + '<button onclick="goPay()">اشترك</button></div>';
+    });
+    h += '</div>';
+    h += '<div class="pay-box" id="pay-box"><h3>طريقة الدفع</h3>'
+      + '<div>حوّل مبلغ الخطة على رقم <b class="pay-num">'+PAY_NUMBER+'</b><br>فودافون كاش أو إنستاباي.</div>'
+      + '<ol class="pay-steps">'
+      + '<li>حوّل مبلغ الخطة على الرقم اللي فوق.</li>'
+      + '<li>ابعت صورة التحويل على واتساب على <a href="https://wa.me/'+PAY_WHATSAPP+'" target="_blank" rel="noopener">نفس الرقم</a>.</li>'
+      + '<li>نراجع التحويل ونفعّل حسابك — عادةً في نفس اليوم — وبعدها كل حاجة تتفتح على طول.</li>'
+      + '</ol>'
+      + '<div class="pay-note">الأسعار بالجنيه المصري. الاشتراك بيبدأ من يوم التفعيل، ومش بيتجدد لوحده من غير ما تطلب.</div>'
+      + '</div>';
+    el.innerHTML = h;
+    el.dataset.done = '1';
+  }
+  window.goPay = function(){
+    const b = document.getElementById('pay-box');
+    if(b) b.scrollIntoView({behavior:'smooth', block:'center'});
+  };
+
   /* ---------- init ---------- */
   addRow('ing'); addRow('ing'); addRow('pack'); addRow('exp');
   const h = location.hash.replace('#','');
-  if(['home','calc','dash','ing','rec','about','account'].includes(h)) showPage(h);
+  if(['home','calc','dash','ing','rec','subscribe','about','account'].includes(h)) showPage(h);
   var hp = new URLSearchParams(h);
   if(hp.get('type')==='recovery' || hp.get('error_code')==='otp_expired'){
     showPage('account');
