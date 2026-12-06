@@ -209,7 +209,7 @@
   }
   function persist(){ localStorage.setItem(LS_KEY, JSON.stringify(products)); }
 
-  window.saveProduct = function(){
+  window.saveProduct = async function(){
     const name = document.getElementById('prod-name').value.trim();
     if(!name){ alert('اكتب اسم المنتج الأول 👆'); document.getElementById('prod-name').focus(); return; }
     if(calcState.cost<=0){ alert('ضيف مكونات أو تكاليف الأول عشان نقدر نحسب.'); return; }
@@ -222,9 +222,10 @@
       savedAt: new Date().toISOString()
     };
     const i = products.findIndex(p=>p.id===rec.id);
+    const up = await cloudUpsert(rec);
+    if(up && up.blocked){ showPlanBlocked(); return; }
     if(i>=0) products[i]=rec; else products.push(rec);
     persist();
-    cloudUpsert(rec);
     editingId = null;
     removeExampleBanner();
     alert('اتحفظ "'+name+'" وبقى في صفحة منتجاتي.');
@@ -435,12 +436,14 @@
     box.style.display='block';
   }
   async function cloudUpsert(p){
-    if(!sb || !currentUser) return;
+    if(!sb || !currentUser) return { ok:false, guest:true };
     const { error } = await sb.from('products').upsert({ id:p.id, user_id:currentUser.id, name:p.name, payload:p });
     if(error){
-      if(isPlanBlocked(error)) showPlanBlocked();
-      else syncMsg('المنتج اتحفظ على جهازك، بس معرفناش نحفظه على الإنترنت: '+error.message);
+      if(isPlanBlocked(error)) return { ok:false, blocked:true };
+      syncMsg('المنتج اتحفظ على جهازك، بس معرفناش نحفظه على الإنترنت: '+error.message);
+      return { ok:false, error:error };
     }
+    return { ok:true };
   }
   async function cloudDelete(id){
     if(!sb || !currentUser) return;
