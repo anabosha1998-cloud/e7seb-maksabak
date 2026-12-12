@@ -22,16 +22,18 @@
   const bigOf = qu => BIG[unitOf(qu).fam];
 
   /* ---------- numbers: Arabic-Indic digits, and a comma read as a decimal separator only when it is clear ---------- */
-  const NUM_AMBIG = 'الرقم مش واضح. شيل الفاصلة أو اكتبه بالنقطة.';
+  const NUM_AMBIG = 'فواصل الآلاف مش مدعومة. اكتب الرقم كامل بفاصلة عشرية واحدة.';
   function cleanDigits(str){
     return String(str==null?'':str)
       .replace(/[\u0660-\u0669]/g, d=>String(d.charCodeAt(0)-0x0660))
       .replace(/[\u06F0-\u06F9]/g, d=>String(d.charCodeAt(0)-0x06F0))
       .replace(/\u066B/g,'.')      // ٫ الفاصل العشري العربي
       .replace(/\u066C/g,',')      // ٬ فاصل الألاف: بيفضل فاصلة، مش بيتشال
+      .replace(/\u060C/g,',')      // ، الفاصلة العربية: تتحول لفاصلة عادية وتتفحص، مش تتشال
       .replace(/[\s\u00A0]/g,'');
   }
-  // 12,5 -> 12.5 | ١٢٫٥ -> 12.5 | 1,000 -> ملتبس | 1,234.5 -> ملتبس | 12.5 -> 12.5
+  // 12,5 -> 12.5 | ١٢٫٥ -> 12.5 | 12.5 -> 12.5
+  // 1,000 و 1,234.5 و 1.234.567 و 12.3.4 -> ملتبس (فواصل آلاف أو فاصلتين، مفيش تخمين)
   function parseNum(raw){
     let s = cleanDigits(raw).replace(/[^0-9.,-]/g,'');
     const neg = s.charAt(0)==='-';
@@ -40,7 +42,7 @@
     const commas = (s.match(/,/g)||[]).length;
     if(!dots && !commas) return {ok:true, text:(neg?'-':'')+s};
     if(dots && commas) return {ok:false};          // فاصلتين مختلفين في نفس الرقم
-    if(dots>1 || commas>1) return {ok:false};      // أكتر من فاصل واحد
+    if(dots>1 || commas>1) return {ok:false};      // 12.3.4 / 1.234.567: الفواصل بتتفحص قبل أي تطبيع، فمفيش فاصلة بتتشال وتسيب رقم تاني
     const parts = s.split(dots ? '.' : ',');
     const before = parts[0] || '0';
     const after  = parts[1] || '';
@@ -66,8 +68,8 @@
     let v = cleanDigits(before);
     const neg = v.charAt(0)==='-';
     v = v.replace(/[^0-9.,]/g,'');
-    const dot = v.indexOf('.');
-    if(dot>=0) v = v.slice(0,dot+1) + v.slice(dot+1).replace(/\./g,'');
+    // الفواصل بتفضل زي ما اتكتبت: parseNum هو اللي يقول صح ولا ملتبس،
+    // عشان 12.3.4 مايتحولش لـ12.34 من غير ما حد ياخد باله
     if(neg && v) v = '-'+v;
     if(v!==before){
       let caret = null;
@@ -251,7 +253,7 @@
       rcEl.textContent = '—'; rpEl.textContent = '—'; rfEl.textContent = '—'; rmEl.textContent = '—';
       rpEl.classList.add('val-sm'); rfEl.classList.add('val-sm');
       document.getElementById('r-profit-box').classList.remove('profit-good','profit-bad');
-      document.getElementById('r-note').textContent = 'فيه خانة فيها رقم مش واضح (معلّمة بالأحمر). صلّحها عشان نحسب — الرقم ممكن يبقى 12500 أو 12.5 ومش هنخمّن.';
+      document.getElementById('r-note').textContent = 'فيه خانة فيها رقم مش واضح (معلّمة بالأحمر). فواصل الآلاف مش مدعومة، واكتب فاصلة عشرية واحدة بس. صلّحها عشان نحسب.';
       return;
     }
     const cost = round2([...ings,...packs,...exps].reduce((s,r)=>s+r.total,0));
@@ -458,7 +460,7 @@
           <div class="meta">التكلفة: ${fmt(p.cost)} ج · سعر البيع: ${isFinite(Number(p.price))&&Number(p.price)>0 ? fmt(p.price)+' ج' : 'لسه محددتش'}</div>
         </div>
         <div class="nums">
-          <div class="p ${cls}">${_ok ? ('الربح: '+fmt(p.profit)+' ج ('+(isFinite(_m)?Math.round(_m*10)/10:0)+'%)') : 'لسه محددتش السعر'}</div>
+          <div class="p ${cls}">${_ok ? ('الربح: '+fmt(p.profit)+' ج ('+(isFinite(_m)?Math.round(_m*10)/10:0)+'%)') : 'الربح: —'}</div>
           <div style="margin-top:6px;">
             ${_ok ? '' : '<button class="mini-btn mini-edit" onclick="needPrice(\''+safeId(p.id)+'\')">حدد السعر</button>'}
             <button class="mini-btn mini-edit" onclick="editProduct('${safeId(p.id)}')"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/></svg> تعديل</button>
