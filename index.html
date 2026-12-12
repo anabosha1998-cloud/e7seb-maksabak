@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><link rel="stylesheet" href="fix82.css">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#172554">
+<link rel="stylesheet" href="fix82.css">
 <link rel="manifest" href="manifest-v2.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="2-icon-192-ee722777.png">
 <link rel="apple-touch-icon" href="5-apple-touch-icon-42a49e88.png">
@@ -12,6 +13,21 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="احسب مكسبك">
 <title>احسب مكسبك — حاسبة تكلفة وربح المنتجات</title>
+<meta name="description" content="احسب تكلفة أي منتج في مطعمك أو كافيهك: المكونات والتغليف والمصاريف، واعرف سعر البيع والربح وهامش الربح في ثواني. أول منتج مجانًا من غير تسجيل.">
+<link rel="canonical" href="https://anabosha1998-cloud.github.io/e7seb-maksabak/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="احسب مكسبك">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="احسب مكسبك — حاسبة تكلفة وربح المنتجات">
+<meta property="og:description" content="احسب تكلفة أي منتج في مطعمك أو كافيهك، واعرف سعر البيع والربح وهامش الربح في ثواني. أول منتج مجانًا من غير تسجيل.">
+<meta property="og:url" content="https://anabosha1998-cloud.github.io/e7seb-maksabak/">
+<meta property="og:image" content="https://anabosha1998-cloud.github.io/e7seb-maksabak/brand-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="احسب مكسبك — حاسبة تكلفة وربح المنتجات">
+<meta name="twitter:description" content="احسب تكلفة أي منتج في مطعمك أو كافيهك، واعرف سعر البيع والربح وهامش الربح في ثواني. أول منتج مجانًا من غير تسجيل.">
+<meta name="twitter:image" content="https://anabosha1998-cloud.github.io/e7seb-maksabak/brand-512.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root{
@@ -84,7 +100,7 @@
     font-family:inherit; font-size:15.5px; background:#fff; color:var(--ink);
   }
   input:focus, select:focus{outline:2px solid var(--brand-soft); border-color:var(--brand);}
-  input[type=number]{direction:ltr; text-align:right;}
+  input[type=number], input.num-in{direction:ltr; text-align:right;}
 
   table.items{width:100%; border-collapse:collapse;}
   table.items th{font-size:12.5px; color:var(--muted); text-align:right; padding:4px 6px; font-weight:700;}
@@ -121,6 +137,7 @@
   .res-box{background:rgba(255,255,255,.12); border-radius:13px; padding:12px 14px;}
   .res-box .lbl{font-size:12.5px; opacity:.85; margin-bottom:2px;}
   .res-box .val{font-size:21px; font-weight:800; white-space:nowrap;}
+  .res-box .val.val-sm{font-size:14px; white-space:normal; line-height:1.5;}
   .res-box.profit-good{background:#fef08a; color:#713f12;}
   .res-box.profit-bad{background:#fecaca; color:#7f1d1d;}
   .margin-note{margin-top:12px; font-size:14px; opacity:.92;}
@@ -447,11 +464,12 @@ a[onclick*="showForgot"]{color:var(--navy)!important}
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
         <div>
           <label for="margin-input">هامش الربح المطلوب %</label>
-          <input id="margin-input" type="number" min="0" max="95" step="1" placeholder="مثال: 30" oninput="onMarginInput()">
+          <input id="margin-input" type="text" inputmode="decimal" autocomplete="off" class="num-in" placeholder="مثال: 30" oninput="onMarginInput()">
+          <p class="hint" id="margin-hint" style="margin:6px 0 0; font-size:12.5px;">الحد الأقصى للهامش 95% — سعر البيع = التكلفة ÷ (1 − الهامش).</p>
         </div>
         <div>
           <label for="price-input">سعر البيع (جنيه)</label>
-          <input id="price-input" type="number" min="0" step="0.25" placeholder="مثال: 65" oninput="onPriceInput()">
+          <input id="price-input" type="text" inputmode="decimal" autocomplete="off" class="num-in" placeholder="مثال: 65" oninput="onPriceInput()">
         </div>
       </div>
     </div>
@@ -560,6 +578,9 @@ a[onclick*="showForgot"]{color:var(--navy)!important}
       <h3>مفيش إعلانات</h3>
       <p>أول منتج مجانًا، من غير إعلانات، ومفيش بيع لبياناتك لأي طرف تاني.</p>
 
+      <h3>إحصائيات الزيارات</h3>
+      <p>بنعدّ الزيارات بشكل مجهول عشان نعرف الموقع بيوصل منين: مصدر الزيارة (إنستجرام / واتساب / جوجل / مباشر)، البلد والمدينة التقريبية، ونوع الجهاز. مفيش أسماء ولا إيميلات ولا أرقام IP بتتسجل، ومفيش ربط بين الزيارة وحسابك.</p>
+
       <h3>تواصل</h3>
       <p>لو عندك سؤال أو حاجة مش شغالة: <a href="mailto:ana.bosha1998@gmail.com" dir="ltr">ana.bosha1998@gmail.com</a></p>
     </div>
@@ -664,7 +685,7 @@ a[onclick*="showForgot"]{color:var(--navy)!important}
 
 <footer id="foot-note">احسب مكسبك © 2026 · وضع الضيف: بياناتك متسجلة على جهازك فقط</footer>
 
-<script src="js/p0-calc.js?v=77"></script>
+<script src="js/p0-calc.js?v=78"></script>
 <script src="js/p1.js?v=54"></script>
 <script src="js/p2.js?v=58"></script>
 <script src="js/p3b.js?v=61"></script>
